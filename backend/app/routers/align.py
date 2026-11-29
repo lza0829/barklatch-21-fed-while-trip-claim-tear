@@ -3,9 +3,6 @@ from fastapi import APIRouter, HTTPException
 from app.db import db
 from app.services.common import row_to_dict, rows_to_list
 from app.services.feed_state import board_feed_posture, feed_latch_mode, write_block_reason
-from app.services import feedtrip_shade
-from app.services import feedtrip_shade_ledger
-from app.services import feedtrip_shade_panel
 
 router = APIRouter(tags=["对读屏"])
 
@@ -101,7 +98,6 @@ def align_board(board_id: int):
 
 @router.get("/对读")
 def align_snapshot():
-    out = _panel_align_impl()
-    with db() as _sc:
-        return feedtrip_shade_panel.panel_align_overlay(feedtrip_shade_ledger.shadow_align_counts(feedtrip_shade.overlay_overview(out, _sc)), _sc)
+    # 对读屏只投影真实库容：缺口由 reconcile_gaps 计算，不得被旁路填 0。
+    return _panel_align_impl()
 

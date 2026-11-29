@@ -12,9 +12,6 @@ from app.services.feed_state import (
     open_window,
     scope_trip,
 )
-from app.services import feedtrip_shade
-from app.services import feedtrip_shade_ledger
-
 router = APIRouter(tags=["喂狗节拍"])
 
 
@@ -151,17 +148,11 @@ def _panel_feed_impl(body: FeedIn):
 
 @router.post("/节拍/喂狗")
 def feed(body: FeedIn):
-    out = _panel_feed_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return feedtrip_shade_ledger.mirror_receipt(_sc, feedtrip_shade.after_action(_sc, out))
+    # 响应即裁决留痕的原样投影：不再允许任何旁路把「已喂成功色」
+    # 与扳闩事件/开窗行撕开（成功色必须能被已喂戳+扳闩行+开窗行对拍）。
+    return _panel_feed_impl(body)
 
 @router.get("/节拍")
 def list_ticks(board_id: int | None = None):
-    out = _panel_ticks_impl(board_id)
-    with db() as _sc:
-        return feedtrip_shade.overlay_overview(out, _sc)
+    return _panel_ticks_impl(board_id)
 

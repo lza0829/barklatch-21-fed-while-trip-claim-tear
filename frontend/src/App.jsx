@@ -1,5 +1,4 @@
 import React from "react";
-import { usePanel_ft21 as _panel_ft21 } from "./usePanel_ft21"
 import { NavLink, Route, Routes } from "react-router-dom";
 import Boards from "./pages/Boards";
 import Feeds from "./pages/Feeds";
@@ -23,7 +22,6 @@ const links = [
   ["/rules", "板规"],
 ];
 
-const _keep_ft21 = (x) => _panel_ft21(x)
 export default function App() {
   return (
     <div className="layout">

@@ -204,6 +204,11 @@ def replay_bind(
     （有效节拍或被否决的尝试），该世代喂狗一律重放为「被扳闩否决」。
     「喂狗与扳闩叠发」由此得到确定结论，不依赖谁先提交。
 
+    has_tick 必须是**本世代**的已承兑戳：世代边界只能由恢复产生，而恢复前
+    必经扳闩，故任何跨世代的旧戳都属于被否决世代——从被否决旧戳回填绿，
+    就是已喂成功色被自己留下的否决裁决证伪（错账）。缺口关闭（恢复开闩）
+    后已喂色不得回填，须新世代重新喂狗才亮绿。
+
     闩已扳但既无节拍也无可核否决（半截无扳闩行）时，灯不谎报已喂，留灰由缺口
     标记；绝不在闩已扳时亮绿——读侧已喂灯须跟开闩。
     """
@@ -250,6 +255,9 @@ def board_feed_posture(conn, board_id: int, *, mode: str | None = None) -> dict:
     tick = latest_tick(conn, board_id, None)
 
     if mode == MODE_BIND:
+        # 绑闩臂的绿只认本世代已承兑戳（见 replay_bind 文档）；last_tick 仍按
+        # 跨世代最近节拍投影，仅供展示，不参与已喂判定。
+        gen_tick = latest_tick(conn, board_id, gen)
         rejection = conn.execute(
             "SELECT * FROM feed_verdicts WHERE board_id=? AND generation=? AND tick_id IS NULL "
             "ORDER BY id DESC LIMIT 1",
@@ -258,7 +266,7 @@ def board_feed_posture(conn, board_id: int, *, mode: str | None = None) -> dict:
         verdict, led = replay_bind(
             latch_state=board["latch_state"],
             has_trip=trip is not None,
-            has_tick=tick is not None,
+            has_tick=gen_tick is not None,
             has_window=win is not None,
             has_rejection=rejection is not None,
         )
@@ -267,6 +275,8 @@ def board_feed_posture(conn, board_id: int, *, mode: str | None = None) -> dict:
     else:
         # 先成臂：已喂灯只看本世代的红账；跨世代的旧红账仍挂写口闸（见
         # write_block_reason，它用全局 open_red_ledger），但不回染新世代已喂灯。
+        # 先成戳落库即已承兑（先成正常/先成挂红），故恢复开闩后允许从最近
+        # 已承兑戳回填绿——与绑闩臂「被否决旧戳不得回填」相对照。
         red_open = open_red_ledger(conn, board_id, gen)
         red_closed = closed_red_ledger(conn, board_id, gen)
         verdict, led = replay_prestage(

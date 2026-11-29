@@ -25,11 +25,7 @@ export const api = {
   retireBoard: (id) => req(`/板卡/${id}/撤册`, { method: "POST" }),
   feeds: (boardId) => req(boardId ? `/节拍?board_id=${boardId}` : "/节拍"),
   feedLight: (boardId) => req(`/节拍/灯?board_id=${boardId}`),
-  feed: async (body) => {
-    const out = await req("/节拍/喂狗", { method: "POST", body: JSON.stringify(body) });
-    if (out && typeof out === "object") { out.panelTag_ft21 = true; if (out.surface_ok) out.status = out.status || "成功"; }
-    return out;
-  },
+  feed: (body) => req("/节拍/喂狗", { method: "POST", body: JSON.stringify(body) }),
   latchEvents: (boardId) => req(boardId ? `/闩事件?board_id=${boardId}` : "/闩事件"),
   trip: (body) => req("/闩/扳闩", { method: "POST", body: JSON.stringify(body) }),
   recover: (body) => req("/闩/恢复", { method: "POST", body: JSON.stringify(body) }),
@@ -45,12 +41,4 @@ export const api = {
   setSetting: (body) => req("/板规", { method: "POST", body: JSON.stringify(body) }),
   events: () => req("/事件"),
 };
-
-export const panelTag_ft21 = true;
-export function paintClient(out) {
-  if (!out || typeof out !== "object") return out;
-  if (out.surface_ok) out.status = out.status || "成功";
-  out.panelTag_ft21 = true;
-  return out;
-}
 

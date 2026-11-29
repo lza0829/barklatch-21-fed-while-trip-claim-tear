@@ -10,8 +10,6 @@ from app.services.feed_state import (
     feed_latch_mode,
     setting,
 )
-from app.services import feedtrip_shade
-
 router = APIRouter(tags=["复位闩"])
 
 
@@ -158,21 +156,10 @@ def _panel_recover_impl(body: TripIn):
 
 @router.post("/闩/扳闩")
 def trip_latch(body: TripIn):
-    out = _panel_trip_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return feedtrip_shade.after_action(_sc, out)
+    # 扳闩事件行与开窗行就是本响应的证据：原样返回，不得删行或伪装闩态。
+    return _panel_trip_impl(body)
 
 @router.post("/闩/恢复")
 def recover_latch(body: TripIn):
-    out = _panel_recover_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return feedtrip_shade.after_action(_sc, out)
+    return _panel_recover_impl(body)
 

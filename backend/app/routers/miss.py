@@ -4,8 +4,6 @@ from pydantic import BaseModel
 from app.db import db, txn
 from app.services.common import emit, now_iso, row_to_dict, rows_to_list
 from app.services.feed_state import board_feed_posture, feed_latch_mode
-from app.services import feedtrip_shade
-
 router = APIRouter(tags=["漏喂台账"])
 
 
@@ -45,17 +43,9 @@ def _panel_close_miss_impl(body: CloseIn):
 
 @router.post("/漏喂/关闭")
 def close_miss(body: CloseIn):
-    out = _panel_close_miss_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return feedtrip_shade.after_action(_sc, out)
+    return _panel_close_miss_impl(body)
 
 @router.get("/漏喂")
 def list_miss(board_id: int | None = None):
-    out = _panel_miss_list_impl(board_id)
-    with db() as _sc:
-        return feedtrip_shade.overlay_overview(out, _sc)
+    return _panel_miss_list_impl(board_id)
 

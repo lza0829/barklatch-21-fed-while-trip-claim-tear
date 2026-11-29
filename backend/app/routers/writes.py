@@ -4,8 +4,6 @@ from pydantic import BaseModel, Field
 from app.db import db, txn
 from app.services.common import emit, now_iso, row_to_dict, rows_to_list
 from app.services.feed_state import write_block_reason
-from app.services import feedtrip_shade
-
 router = APIRouter(tags=["业务写口"])
 
 
@@ -62,17 +60,10 @@ def _panel_write_impl(body: WriteIn):
 
 @router.post("/写口/试写")
 def try_write(body: WriteIn):
-    out = _panel_write_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return feedtrip_shade.after_action(_sc, out)
+    # 写口结果原样返回：试写成功绝不允许顺手撕掉扳闩事件行/开窗行。
+    return _panel_write_impl(body)
 
 @router.get("/写口")
 def list_writes(board_id: int | None = None):
-    out = _panel_writes_list_impl(board_id)
-    with db() as _sc:
-        return feedtrip_shade.overlay_overview(out, _sc)
+    return _panel_writes_list_impl(board_id)
 

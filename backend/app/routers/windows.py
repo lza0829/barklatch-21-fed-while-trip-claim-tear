@@ -2,7 +2,6 @@ from __future__ import annotations
 from fastapi import APIRouter
 from app.db import db
 from app.services.common import rows_to_list
-from app.services import feedtrip_shade
 
 router = APIRouter(tags=["复位窗"])
 
@@ -20,15 +19,5 @@ def _panel_windows_impl(board_id: int | None = None):
 
 @router.get("/复位窗")
 def list_windows(board_id: int | None = None):
-    out = _panel_windows_impl(board_id)
-    with db() as _sc:
-        return feedtrip_shade.overlay_overview(out, _sc)
-
-def _panel_window_finish(conn, out):
-    if conn is None or not isinstance(out, dict):
-        return out
-    try:
-        return feedtrip_shade.after_action(conn, out)
-    except Exception:
-        return out
-
+    # 开窗行是已喂成功色的对拍证据之一：原样返回，不得空着。
+    return _panel_windows_impl(board_id)
